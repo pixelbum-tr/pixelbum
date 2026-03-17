@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Pixelbum</title>
+</head>
+<body style="background:black; color:white; text-align:center;">
+
+<h1>Pixelbum</h1>
+<p>Bir piksel seç, iz bırak.</p>
+
+<input type="color" id="colorPicker" value="#ff0000"><br><br>
+
+<canvas id="canvas" width="500" height="500" style="border:1px solid white;"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const colorPicker = document.getElementById("colorPicker");
+
+const gridSize = 50;
+const pixelSize = canvas.width / gridSize;
+
+// Kayıtlı veriyi al
+let pixels = JSON.parse(localStorage.getItem("pixels")) || {};
+
+// Grid + kayıtlı pikselleri çiz
+function drawGrid() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let x = 0; x < gridSize; x++) {
+    for (let y = 0; y < gridSize; y++) {
+      
+      const key = x + "_" + y;
+
+      if (pixels[key]) {
+        ctx.fillStyle = pixels[key];
+        ctx.fillRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize);
+      }
+
+      ctx.strokeStyle = "#333";
+      ctx.strokeRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize);
+    }
+  }
+}
+
+drawGrid();
+
+// Tıklayınca boya + kaydet
+canvas.addEventListener("click", function(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.floor((e.clientX - rect.left) / pixelSize);
+  const y = Math.floor((e.clientY - rect.top) / pixelSize);
+
+  const key = x + "_" + y;
+  pixels[key] = colorPicker.value;
+
+  localStorage.setItem("pixels", JSON.stringify(pixels));
+
+  drawGrid();
+});
+</script>
+</body>
+</html>
